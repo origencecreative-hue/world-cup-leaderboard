@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Origence FC · WC 2026 Leaderboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1A5C2A;--green-mid:#2d7a3e;--green-dark:#0f3a19;
+  --bg:#ffffff;--bg2:#f5f5f4;--bg3:#eeede9;
+  --text:#1a1a18;--text2:#5f5e5a;--text3:#888780;
+  --border:rgba(26,26,24,0.13);--border2:rgba(26,26,24,0.25);
+  --radius:8px;--radius-lg:12px;
+  --trivia-bg:#e8f4ec;--trivia-txt:#1A5C2A;
+  --chall-bg:#e6f1fb;--chall-txt:#185FA5;
+  --bonus-bg:#faeeda;--bonus-txt:#854F0B;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1a;--bg2:#242422;--bg3:#2c2c2a;
+    --text:#f0efea;--text2:#b4b2a9;--text3:#888780;
+    --border:rgba(255,255,255,0.12);--border2:rgba(255,255,255,0.22);
+    --trivia-bg:#173404;--trivia-txt:#c0dd97;
+    --chall-bg:#042c53;--chall-txt:#85b7eb;
+    --bonus-bg:#412402;--bonus-txt:#fac775;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);min-height:100vh}
+.app{max-width:480px;margin:0 auto;padding:1rem 1rem 3rem}
+.header{background:var(--green);color:#fff;padding:1rem 1.25rem 0.85rem;border-radius:var(--radius-lg);margin-bottom:1rem;text-align:center}
+.header-title{font-size:19px;font-weight:600;letter-spacing:0.01em}
+.header-sub{font-size:12px;opacity:0.72;margin-top:3px}
+.tabs{display:flex;background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border);padding:3px;margin-bottom:1rem;gap:3px}
+.tab{flex:1;padding:7px 4px;font-size:13px;font-weight:400;background:none;border:none;cursor:pointer;color:var(--text2);border-radius:7px;transition:all 0.15s;font-family:inherit}
+.tab.active{background:var(--green);color:#fff;font-weight:500}
+.tab:hover:not(.active){background:var(--bg2)}
+.section{display:none}.section.active{display:block}
+.leader-banner{background:var(--green);color:#fff;border-radius:var(--radius-lg);padding:0.9rem 1.1rem;margin-bottom:0.85rem;display:flex;align-items:center;gap:10px}
+.leader-banner-label{font-size:11px;opacity:0.75;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px}
+.leader-banner-name{font-size:17px;font-weight:600}
+.leader-banner-pts{font-size:26px;font-weight:600}
+.leader-banner-pts-label{font-size:11px;opacity:0.72;text-align:right}
+.day-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);margin-bottom:0.8rem;padding:4px 10px;border:0.5px solid var(--border);border-radius:20px;background:var(--bg)}
+.lb-row{display:flex;align-items:center;gap:10px;padding:0.65rem 0.9rem;background:var(--bg);border-radius:var(--radius);border:0.5px solid var(--border);margin-bottom:6px}
+.lb-rank{font-size:17px;min-width:28px;text-align:center}
+.lb-info{flex:1;min-width:0}
+.lb-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-country{font-size:11px;color:var(--text3)}
+.lb-pts-group{display:flex;gap:5px;align-items:center}
+.lb-pt{font-size:10px;padding:2px 5px;border-radius:4px;font-weight:500}
+.lb-pt.trivia{background:var(--trivia-bg);color:var(--trivia-txt)}
+.lb-pt.challenge{background:var(--chall-bg);color:var(--chall-txt)}
+.lb-pt.bonus{background:var(--bonus-bg);color:var(--bonus-txt)}
+.lb-total{font-size:16px;font-weight:600;min-width:34px;text-align:right}
+.lb-row.rank1{border-color:#b8860b}
+.lb-row.rank2{border-color:#7a8494}
+.lb-row.rank3{border-color:#8b5e3c}
+.lb-legend{margin-top:0.65rem;font-size:11px;color:var(--text3);display:flex;gap:12px;flex-wrap:wrap}
+.lb-legend span{display:flex;align-items:center;gap:4px}
+.lb-legend i{display:inline-block;width:8px;height:8px;border-radius:2px}
+.ps-section{margin-bottom:1.25rem;background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border);overflow:hidden}
+.ps-heading{font-size:12px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:0.07em;padding:10px 14px 8px;border-bottom:0.5px solid var(--border);background:var(--bg2)}
+.ps-row{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:0.5px solid var(--border);font-size:13px}
+.ps-row:last-child{border-bottom:none}
+.ps-val{font-weight:600;color:var(--green);min-width:46px;text-align:right}
+.admin-pin{padding:2.5rem 1rem;text-align:center}
+.admin-pin p{font-size:14px;color:var(--text2);margin-bottom:1rem}
+.pin-input{width:130px;font-size:26px;letter-spacing:0.35em;text-align:center;padding:10px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-family:inherit}
+.pin-err{color:#E24B4A;font-size:12px;margin-top:8px;min-height:16px}
+.admin-unlocked{display:none}
+.admin-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.1rem;margin-bottom:0.85rem}
+.admin-card-title{font-size:12px;font-weight:600;color:var(--green);margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.06em;display:flex;align-items:center;gap:6px}
+select,input[type=text],input[type=number],input[type=password]{width:100%;padding:9px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:14px;font-family:inherit;margin-bottom:8px;outline:none;-webkit-appearance:none}
+select:focus,input:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(26,92,42,0.15)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg);color:var(--text);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.12s;width:100%;margin-top:2px;font-family:inherit}
+.btn:hover{background:var(--bg2)}
+.btn:active{transform:scale(0.98)}
+.btn-green{background:var(--green);color:#fff;border-color:var(--green-dark)}
+.btn-green:hover{background:var(--green-mid)}
+.btn-danger{background:#fcebeb;color:#A32D2D;border-color:#F7C1C1}
+.btn-danger:hover{background:#f7c1c1}
+.btn-sm{padding:5px 10px;font-size:12px;width:auto;margin:0}
+.cat-row{display:flex;gap:7px;margin-bottom:0}
+.cat-row input[type=text]{flex:2;margin:0}
+.cat-row input[type=number]{flex:1;margin:0}
+.cat-row+select{margin-top:8px}
+.day-row{display:flex;gap:8px;align-items:center}
+.day-row input{flex:1;margin:0}
+.day-row .btn{width:auto;padding:9px 14px;margin:0}
+.log-row{font-size:12px;padding:6px 0;border-bottom:0.5px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:8px;color:var(--text2)}
+.log-row:last-child{border-bottom:none}
+.log-player{font-weight:600;color:var(--text);white-space:nowrap}
+.log-meta{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log-pts{font-weight:600;color:var(--green);min-width:36px;text-align:right;white-space:nowrap}
+.empty{font-size:13px;color:var(--text3);padding:0.25rem 0;font-style:italic}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(60px);background:var(--green);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:500;opacity:0;transition:all 0.25s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* Player management rows */
+.player-mgmt-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:0.5px solid var(--border)}
+.player-mgmt-row:last-child{border-bottom:none}
+.player-mgmt-name{flex:1;font-size:14px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-mgmt-country{font-size:11px;color:var(--text3)}
+.player-edit-form{background:var(--bg2);border-radius:var(--radius);padding:10px;margin-top:6px;display:none}
+.player-edit-form.open{display:block}
+.edit-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.edit-row input{flex:1;margin:0}
+.edit-row .btn{width:auto;padding:7px 12px;margin:0;font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div style="font-size:22px;margin-bottom:3px">⚽</div>
+    <div class="header-title">Origence FC</div>
+    <div class="header-sub">World Cup 2026 · Fantasy Leaderboard</div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('leaderboard',this)"><i class="ti ti-trophy"></i> Standings</button>
+    <button class="tab" onclick="switchTab('points',this)"><i class="ti ti-list"></i> Points</button>
+    <button class="tab" onclick="switchTab('admin',this)"><i class="ti ti-settings"></i> Admin</button>
+  </div>
+
+  <div id="tab-leaderboard" class="section active">
+    <div class="leader-banner">
+      <div style="flex:1;min-width:0">
+        <div class="leader-banner-label">Current leader</div>
+        <div class="leader-banner-name" id="leader-name">—</div>
+      </div>
+      <div style="text-align:right">
+        <div class="leader-banner-pts" id="leader-pts">0</div>
+        <div class="leader-banner-pts-label">pts</div>
+      </div>
+    </div>
+    <div class="day-badge"><i class="ti ti-calendar" style="font-size:13px"></i> <span id="day-text">Day 1</span></div>
+    <div id="lb-list"></div>
+    <div class="lb-legend">
+      <span><i style="background:var(--trivia-bg)"></i><span style="color:var(--trivia-txt)">Trivia</span></span>
+      <span><i style="background:var(--chall-bg)"></i><span style="color:var(--chall-txt)">Challenge</span></span>
+      <span><i style="background:var(--bonus-bg)"></i><span style="color:var(--bonus-txt)">Bonus</span></span>
+    </div>
+  </div>
+
+  <div id="tab-points" class="section">
+    <div class="ps-section">
+      <div class="ps-heading">Trivia</div>
+      <div class="ps-row"><span>First correct answer</span><span class="ps-val">+2 pts</span></div>
+      <div class="ps-row"><span>Correct by end of day</span><span class="ps-val">+1 pt</span></div>
+      <div class="ps-row"><span>Final week — first correct</span><span class="ps-val">+4 pts</span></div>
+      <div class="ps-row"><span>Final week — correct by EOD</span><span class="ps-val">+2 pts</span></div>
+    </div>
+    <div class="ps-section">
+      <div class="ps-heading">Daily challenges</div>
+      <div class="ps-row"><span>Participation</span><span class="ps-val">+1 pt</span></div>
+      <div class="ps-row"><span>Runner up</span><span class="ps-val">+2 pts</span></div>
+      <div class="ps-row"><span>Winner</span><span class="ps-val">+3 pts</span></div>
+    </div>
+    <div class="ps-section">
+      <div class="ps-heading">Predictions</div>
+      <div class="ps-row"><span>Score predictor — correct result</span><span class="ps-val">+2 pts</span></div>
+      <div class="ps-row"><span>Score predictor — exact score</span><span class="ps-val">+5 pts</span></div>
+      <div class="ps-row"><span>Friday upset pick correct</span><span class="ps-val">+3 pts</span></div>
+      <div class="ps-row"><span>Instant reaction game (per goal)</span><span class="ps-val">+1 pt</span></div>
+    </div>
+    <div class="ps-section">
+      <div class="ps-heading">Final Four</div>
+      <div class="ps-row"><span>Per correct semifinalist</span><span class="ps-val">+2 pts</span></div>
+      <div class="ps-row"><span>All four correct bonus</span><span class="ps-val">+4 pts</span></div>
+    </div>
+    <div class="ps-section">
+      <div class="ps-heading">The Final</div>
+      <div class="ps-row"><span>Correct winner</span><span class="ps-val">+3 pts</span></div>
+      <div class="ps-row"><span>Exact score</span><span class="ps-val">+5 pts</span></div>
+      <div class="ps-row"><span>Correct Player of the Match</span><span class="ps-val">+2 pts</span></div>
+      <div class="ps-row"><span>Correct Golden Boot</span><span class="ps-val">+3 pts</span></div>
+      <div class="ps-row"><span>First correct post-final answer</span><span class="ps-val">+10 pts</span></div>
+    </div>
+    <div class="ps-section">
+      <div class="ps-heading">Special / custom</div>
+      <div class="ps-row" style="display:block;padding:10px 14px;line-height:1.6;font-size:13px;color:var(--text2)">Admin can add one-off custom categories at any time — e.g. AI makeup challenge, haiku contest, kit rating — each with a custom name and point value.</div>
+    </div>
+  </div>
+
+  <div id="tab-admin" class="section">
+    <div class="admin-pin" id="pin-gate">
+      <p>Enter admin PIN to unlock</p>
+      <input class="pin-input" type="password" id="pin-input" maxlength="4" placeholder="····" oninput="tryPin(this.value)" autocomplete="off" />
+      <div class="pin-err" id="pin-err"></div>
+    </div>
+    <div class="admin-unlocked" id="admin-content">
+
+      <div class="admin-card">
+        <div class="admin-card-title"><i class="ti ti-calendar"></i> Tournament day</div>
+        <div class="day-row">
+          <input type="number" id="day-input" min="1" max="27" placeholder="1–27" />
+          <button class="btn" onclick="saveDay()">Save</button>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-title"><i class="ti ti-plus"></i> Add points</div>
+        <select id="pts-player"></select>
+        <select id="pts-cat">
+          <option value="trivia">Trivia</option>
+          <option value="challenge">Challenge</option>
+          <option value="bonus">Bonus</option>
+        </select>
+        <input type="number" id="pts-val" placeholder="Points (use negative to subtract)" />
+        <input type="text" id="pts-note" placeholder="Note, e.g. 'Score predictor exact score'" />
+        <button class="btn btn-green" onclick="addPoints()"><i class="ti ti-plus"></i> Add points</button>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-title"><i class="ti ti-star"></i> Custom one-off category</div>
+        <div class="cat-row">
+          <input type="text" id="custom-name" placeholder="Challenge name" />
+          <input type="number" id="custom-pts" placeholder="Pts" />
+        </div>
+        <select id="custom-player" style="margin-top:8px"></select>
+        <button class="btn btn-green" onclick="addCustom()"><i class="ti ti-bolt"></i> Award custom points</button>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-title"><i class="ti ti-users"></i> Manage players</div>
+        <div id="player-mgmt-list"></div>
+        <div style="border-top:0.5px solid var(--border);margin-top:10px;padding-top:10px">
+          <div style="font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">Add new player</div>
+          <input type="text" id="new-player-name" placeholder="Player name" />
+          <input type="text" id="new-player-country" placeholder="Country + flag emoji (optional)" />
+          <button class="btn" onclick="addPlayer()"><i class="ti ti-plus"></i> Add player</button>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-title"><i class="ti ti-history"></i> Points log</div>
+        <div id="log-list"><div class="empty">No entries yet.</div></div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-title" style="color:#A32D2D"><i class="ti ti-alert-triangle"></i> Reset scores</div>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:10px">Zeroes all scores and clears the log. Player list is preserved.</p>
+        <button class="btn btn-danger" onclick="resetScores()"><i class="ti ti-refresh"></i> Reset all scores</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const STORAGE_KEY='origence_fc_wc2026';
+const MEDAL=['🥇','🥈','🥉'];
+let state={players:[],log:[],day:1};
+let editingId=null;
+
+const defaultPlayers=[
+  {id:'vanessa',name:'Vanessa O',emoji:'👑',country:'Brasil 🇧🇷',trivia:0,challenge:0,bonus:0},
+  {id:'mariusz',name:'Mariusz M',emoji:'',country:'Haiti 🇭🇹',trivia:0,challenge:0,bonus:0},
+  {id:'paul',name:'Paul M',emoji:'',country:'',trivia:0,challenge:0,bonus:0},
+  {id:'eric',name:'Eric M',emoji:'',country:'',trivia:0,challenge:0,bonus:0},
+  {id:'dani',name:'Dani M',emoji:'',country:'',trivia:0,challenge:0,bonus:0},
+  {id:'shandin',name:'Shandin F',emoji:'',country:'',trivia:0,challenge:0,bonus:0},
+  {id:'priscilla',name:'Priscilla G',emoji:'',country:'',trivia:0,challenge:0,bonus:0},
+  {id:'juan',name:'Juan R',emoji:'',country:'Colombia 🇨🇴',trivia:0,challenge:0,bonus:0},
+];
+
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw)state=JSON.parse(raw);
+    else state={players:defaultPlayers.map(p=>({...p})),log:[],day:1};
+  }catch(e){state={players:defaultPlayers.map(p=>({...p})),log:[],day:1};}
+  render();
+}
+
+function saveState(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}
+}
+
+function total(p){return(p.trivia||0)+(p.challenge||0)+(p.bonus||0);}
+
+function render(){
+  const sorted=[...state.players].sort((a,b)=>total(b)-total(a));
+  const leader=sorted[0];
+  document.getElementById('leader-name').textContent=leader?(leader.emoji?leader.emoji+' ':'')+leader.name:'—';
+  document.getElementById('leader-pts').textContent=leader?total(leader):0;
+  document.getElementById('day-text').textContent='Tournament Day '+state.day;
+  const list=document.getElementById('lb-list');
+  list.innerHTML='';
+  sorted.forEach((p,i)=>{
+    const tot=total(p);
+    const div=document.createElement('div');
+    div.className='lb-row'+(i<3?' rank'+(i+1):'');
+    div.innerHTML=`<div class="lb-rank">${i<3?MEDAL[i]:i+1}</div>
+    <div class="lb-info">
+      <div class="lb-name">${p.emoji?p.emoji+' ':''}${esc(p.name)}</div>
+      ${p.country?`<div class="lb-country">${esc(p.country)}</div>`:''}
+    </div>
+    <div class="lb-pts-group">
+      <span class="lb-pt trivia">${p.trivia||0} T</span>
+      <span class="lb-pt challenge">${p.challenge||0} C</span>
+      <span class="lb-pt bonus">${p.bonus||0} B</span>
+    </div>
+    <div class="lb-total">${tot}</div>`;
+    list.appendChild(div);
+  });
+  renderLog();
+  renderSelects();
+  renderPlayerMgmt();
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function renderLog(){
+  const el=document.getElementById('log-list');
+  if(!el)return;
+  if(!state.log||!state.log.length){el.innerHTML='<div class="empty">No entries yet.</div>';return;}
+  el.innerHTML=[...state.log].reverse().slice(0,50).map(l=>
+    `<div class="log-row">
+      <span class="log-player">${esc(l.player)}</span>
+      <span class="log-meta">${esc(l.cat)}${l.note?' · '+esc(l.note):''} · Day ${l.day}</span>
+      <span class="log-pts">${l.pts>0?'+':''}${l.pts}</span>
+    </div>`
+  ).join('');
+}
+
+function renderSelects(){
+  ['pts-player','custom-player'].forEach(id=>{
+    const sel=document.getElementById(id);
+    if(!sel)return;
+    const cur=sel.value;
+    sel.innerHTML=state.players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+    if(cur)sel.value=cur;
+  });
+  const di=document.getElementById('day-input');
+  if(di&&!di.value)di.value=state.day;
+}
+
+function renderPlayerMgmt(){
+  const el=document.getElementById('player-mgmt-list');
+  if(!el)return;
+  if(!state.players.length){el.innerHTML='<div class="empty">No players.</div>';return;}
+  el.innerHTML='';
+  state.players.forEach(p=>{
+    const wrap=document.createElement('div');
+    const isEditing=(editingId===p.id);
+    wrap.innerHTML=`
+      <div class="player-mgmt-row">
+        <div style="flex:1;min-width:0">
+          <div class="player-mgmt-name">${p.emoji?p.emoji+' ':''}${esc(p.name)}</div>
+          ${p.country?`<div class="player-mgmt-country">${esc(p.country)}</div>`:''}
+        </div>
+        <button class="btn btn-sm" onclick="toggleEdit('${p.id}')" style="margin-right:4px"><i class="ti ti-pencil"></i> Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deletePlayer('${p.id}')"><i class="ti ti-trash"></i></button>
+      </div>
+      <div class="player-edit-form${isEditing?' open':''}" id="edit-form-${p.id}">
+        <div class="edit-row">
+          <input type="text" id="edit-name-${p.id}" value="${esc(p.name)}" placeholder="Name" />
+        </div>
+        <div class="edit-row">
+          <input type="text" id="edit-country-${p.id}" value="${esc(p.country||'')}" placeholder="Country + flag emoji" />
+        </div>
+        <div class="edit-row">
+          <input type="text" id="edit-emoji-${p.id}" value="${esc(p.emoji||'')}" placeholder="Emoji (e.g. 👑)" style="max-width:80px" />
+          <button class="btn btn-green" onclick="saveEdit('${p.id}')"><i class="ti ti-check"></i> Save</button>
+          <button class="btn" onclick="toggleEdit(null)">Cancel</button>
+        </div>
+      </div>`;
+    el.appendChild(wrap);
+  });
+}
+
+function toggleEdit(id){
+  editingId=(editingId===id)?null:id;
+  renderPlayerMgmt();
+  if(id&&editingId===id){
+    const el=document.getElementById('edit-name-'+id);
+    if(el){el.focus();el.select();}
+  }
+}
+
+function saveEdit(id){
+  const p=state.players.find(x=>x.id===id);
+  if(!p)return;
+  const name=document.getElementById('edit-name-'+id).value.trim();
+  const country=document.getElementById('edit-country-'+id).value.trim();
+  const emoji=document.getElementById('edit-emoji-'+id).value.trim();
+  if(!name){toast('Name cannot be empty');return;}
+  p.name=name;p.country=country;p.emoji=emoji;
+  editingId=null;
+  saveState();render();toast(name+' updated');
+}
+
+function deletePlayer(id){
+  const p=state.players.find(x=>x.id===id);
+  if(!p)return;
+  if(!confirm('Delete '+p.name+'? Their scores will be removed permanently.')){return;}
+  state.players=state.players.filter(x=>x.id!==id);
+  if(editingId===id)editingId=null;
+  saveState();render();toast(p.name+' removed');
+}
+
+function switchTab(t,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  btn.classList.add('active');
+}
+
+function tryPin(v){
+  if(v.length===4){
+    if(v==='1926'){
+      document.getElementById('pin-gate').style.display='none';
+      document.getElementById('admin-content').style.display='block';
+      document.getElementById('day-input').value=state.day;
+    }else{
+      document.getElementById('pin-err').textContent='Incorrect PIN. Try again.';
+      document.getElementById('pin-input').value='';
+    }
+  }else{document.getElementById('pin-err').textContent='';}
+}
+
+function saveDay(){
+  const v=parseInt(document.getElementById('day-input').value);
+  if(v>=1&&v<=27){state.day=v;saveState();render();toast('Day '+v+' saved');}
+  else toast('Enter a day between 1 and 27');
+}
+
+function addPoints(){
+  const pid=document.getElementById('pts-player').value;
+  const cat=document.getElementById('pts-cat').value;
+  const pts=parseInt(document.getElementById('pts-val').value);
+  const note=document.getElementById('pts-note').value.trim();
+  if(!pid||isNaN(pts)){toast('Fill in player and points');return;}
+  const p=state.players.find(x=>x.id===pid);
+  if(!p)return;
+  p[cat]=(p[cat]||0)+pts;
+  state.log.push({player:p.name,cat:cat.charAt(0).toUpperCase()+cat.slice(1),pts,note,day:state.day,ts:Date.now()});
+  document.getElementById('pts-val').value='';
+  document.getElementById('pts-note').value='';
+  saveState();render();
+  toast((pts>0?'+':'')+pts+' pts → '+p.name);
+}
+
+function addCustom(){
+  const pid=document.getElementById('custom-player').value;
+  const name=document.getElementById('custom-name').value.trim();
+  const pts=parseInt(document.getElementById('custom-pts').value);
+  if(!pid||!name||isNaN(pts)){toast('Fill in all fields');return;}
+  const p=state.players.find(x=>x.id===pid);
+  if(!p)return;
+  p.bonus=(p.bonus||0)+pts;
+  state.log.push({player:p.name,cat:name,pts,note:'custom',day:state.day,ts:Date.now()});
+  document.getElementById('custom-name').value='';
+  document.getElementById('custom-pts').value='';
+  saveState();render();
+  toast(name+' → '+p.name+': '+(pts>0?'+':'')+pts);
+}
+
+function addPlayer(){
+  const name=document.getElementById('new-player-name').value.trim();
+  const country=document.getElementById('new-player-country').value.trim();
+  if(!name){toast('Enter a player name');return;}
+  state.players.push({id:'p_'+Date.now(),name,emoji:'',country,trivia:0,challenge:0,bonus:0});
+  document.getElementById('new-player-name').value='';
+  document.getElementById('new-player-country').value='';
+  saveState();render();toast(name+' added');
+}
+
+function resetScores(){
+  if(!confirm('Reset all scores to zero? The log will also be cleared. Player list stays.')){return;}
+  state.players.forEach(p=>{p.trivia=0;p.challenge=0;p.bonus=0;});
+  state.log=[];
+  saveState();render();toast('Scores reset');
+}
+
+let toastTimer;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+loadState();
+</script>
+</body>
+</html>
